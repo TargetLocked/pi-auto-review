@@ -1,0 +1,19 @@
+The prompts in this directory are adapted from OpenAI Codex
+(https://github.com/openai/codex), codex-rs/prompts/templates/guardian/
+and codex-rs/ext/guardian-reviewer/src/assessment.rs, at commit
+07dbaa63b2fbff7a0e8540b8ac07541613435d9f.
+
+OpenAI Codex
+Copyright 2025 OpenAI
+Licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0).
+
+Changes from the original:
+- policy_template.md: rewritten for the Pi coding agent and
+  pi-permission-system. The reviewer has no tools, so the read-only
+  investigation guidance was replaced, sandbox references were removed, and
+  an Execution Environment section describes Pi and the permission policy.
+- policy.md: wording that told the reviewer to run read-only checks now tells
+  it to rely on the transcript.
+- output_contract.md: taken from guardian_output_contract_prompt(), without
+  the scored (p_deny) variant.
