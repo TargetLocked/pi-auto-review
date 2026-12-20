@@ -39,6 +39,7 @@ export type CompleteFn = (
     signal?: AbortSignal;
     apiKey?: string;
     headers?: ProviderHeaders;
+    sessionId?: string;
     maxRetries?: number;
     maxRetryDelayMs?: number;
   },
@@ -56,6 +57,8 @@ export interface ModelRegistryLike {
 /** What the reviewer needs from the live Pi session at review time. */
 export interface SessionView {
   cwd: string;
+  /** The Pi session id, when known. */
+  sessionId?: string;
   registry: ModelRegistryLike;
   /** The session's model-visible messages, read fresh for every review. */
   getMessages(): readonly unknown[];
@@ -82,6 +85,7 @@ export type DeferReason =
   | "model-error"
   | "unparseable-reply";
 
+export const REVIEWER_SESSION_SUFFIX = "auto-review";
 export const DECISION_EVENT = "auto_review.decision";
 export const REPLY_EVENT = "auto_review.model_reply";
 
@@ -151,6 +155,12 @@ export function createReviewer(deps: ReviewerDeps) {
         signal: controller.signal,
         apiKey: auth.apiKey,
         headers: auth.headers,
+        // Some providers need a session id: OpenCode Go rejects requests
+        // without one, and others use it for cache routing. The reviewer's
+        // prompt differs from the agent's, so give it its own id.
+        sessionId: session.sessionId
+          ? `${session.sessionId}-${REVIEWER_SESSION_SUFFIX}`
+          : undefined,
         // pi-ai retries nothing by default, and free models often answer 429.
         // The abort signal still ends the backoff at timeoutMs.
         maxRetries: config.maxRetries,
