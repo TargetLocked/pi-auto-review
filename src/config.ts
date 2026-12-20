@@ -22,6 +22,11 @@ export interface AutoReviewConfig {
   timeoutMs: number;
   /** Character budget for the transcript sent to the reviewer. */
   maxTranscriptChars: number;
+  /**
+   * Retries of a transient reviewer failure (429, 5xx, network), with backoff
+   * and the provider's Retry-After, all within `timeoutMs`.
+   */
+  maxRetries: number;
   /** A Markdown file that replaces the bundled default security policy. */
   policyFile?: string;
   /** Extra policy text appended after the security policy. */
@@ -33,6 +38,7 @@ export interface AutoReviewConfig {
 export const DEFAULTS = {
   timeoutMs: 60_000,
   maxTranscriptChars: 60_000,
+  maxRetries: 2,
   debug: false,
 } as const;
 
@@ -100,6 +106,7 @@ export function loadConfig(options: LoadConfigOptions): LoadConfigResult {
     maxTranscriptChars:
       (merged.maxTranscriptChars as number | undefined) ??
       DEFAULTS.maxTranscriptChars,
+    maxRetries: (merged.maxRetries as number | undefined) ?? DEFAULTS.maxRetries,
     policyFile: merged.policyFile as string | undefined,
     extraPolicy: merged.extraPolicy as string | undefined,
     debug: (merged.debug as boolean | undefined) ?? DEFAULTS.debug,
@@ -151,6 +158,13 @@ function validate(
           out[key] = value;
         } else {
           issues.push({ source, message: `${key} must be a positive integer` });
+        }
+        break;
+      case "maxRetries":
+        if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
+          out.maxRetries = value;
+        } else {
+          issues.push({ source, message: "maxRetries must be a non-negative integer" });
         }
         break;
       case "policyFile":

@@ -66,6 +66,7 @@ export function createAutoReviewExtension(
     if (!current) return undefined;
     return {
       cwd: current.cwd,
+      sessionId: current.sessionManager.getSessionId(),
       registry: current.modelRegistry as unknown as ModelRegistryLike,
       getMessages: () => current.sessionManager.buildSessionProjection().messages,
       notify: current.hasUI

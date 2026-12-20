@@ -17,6 +17,7 @@ const config: AutoReviewConfig = {
   model: "openrouter/google/gemma-4-31b-it:free",
   timeoutMs: 1_000,
   maxTranscriptChars: 20_000,
+  maxRetries: 2,
   debug: true,
 };
 
@@ -25,6 +26,7 @@ const fakeModel = { id: "google/gemma-4-31b-it:free", provider: "openrouter", ap
 function session(overrides: Partial<SessionView> = {}): SessionView {
   return {
     cwd: "/work/project",
+    sessionId: "sess-1",
     registry: {
       find: (provider, id) =>
         provider === "openrouter" && id === fakeModel.id ? (fakeModel as any) : undefined,
@@ -90,6 +92,9 @@ describe("reviewer", () => {
     const [model, context, options] = complete.mock.calls[0] as any;
     expect(model).toBe(fakeModel);
     expect(options.apiKey).toBe("key");
+    expect(options.sessionId).toBe("sess-1-auto-review");
+    expect(options.maxRetries).toBe(2);
+    expect(options.maxRetryDelayMs).toBe(1_000);
     expect(context.tools).toBeUndefined();
     expect(context.systemPrompt).toContain("# Security Policy");
     expect(context.systemPrompt).toContain("### Data Exfiltration");
