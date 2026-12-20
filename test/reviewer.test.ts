@@ -18,6 +18,7 @@ const config: AutoReviewConfig = {
   timeoutMs: 1_000,
   maxTranscriptChars: 20_000,
   maxRetries: 2,
+  thinkingLevel: "off",
   debug: true,
 };
 
@@ -85,6 +86,18 @@ describe("reviewer", () => {
     expect(log.debug).toHaveBeenCalled();
   });
 
+  it("passes the configured thinking level and logs it", async () => {
+    const complete = vi.fn(async () => reply('{"outcome":"allow"}'));
+    const { log, run } = setup(complete, { config: { ...config, thinkingLevel: "high" } });
+    await run();
+    const [, , options] = complete.mock.calls[0] as any;
+    expect(options.reasoning).toBe("high");
+    expect(log.review).toHaveBeenCalledWith(
+      "auto_review.decision",
+      expect.objectContaining({ verdict: "allow", thinkingLevel: "high" }),
+    );
+  });
+
   it("sends the policy, transcript and planned action to the model", async () => {
     const complete = vi.fn(async () => reply('{"outcome":"allow"}'));
     const { run } = setup(complete);
@@ -95,6 +108,8 @@ describe("reviewer", () => {
     expect(options.sessionId).toBe("sess-1-auto-review");
     expect(options.maxRetries).toBe(2);
     expect(options.maxRetryDelayMs).toBe(1_000);
+    // "off" is sent as no level, the way Pi's own agent turns thinking off.
+    expect(options.reasoning).toBeUndefined();
     expect(context.tools).toBeUndefined();
     expect(context.systemPrompt).toContain("# Security Policy");
     expect(context.systemPrompt).toContain("### Data Exfiltration");

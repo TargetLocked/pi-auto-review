@@ -15,6 +15,18 @@ import { isAbsolute, join, resolve } from "node:path";
 
 export const EXTENSION_ID = "pi-auto-review";
 
+/** Pi's thinking levels, as its `defaultThinkingLevel` setting takes them. */
+export const THINKING_LEVELS = [
+  "off",
+  "minimal",
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max",
+] as const;
+export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
+
 export interface AutoReviewConfig {
   /** `<provider>/<model id>`, e.g. `openrouter/google/gemma-4-31b-it:free`. */
   model: string;
@@ -27,6 +39,12 @@ export interface AutoReviewConfig {
    * and the provider's Retry-After, all within `timeoutMs`.
    */
   maxRetries: number;
+  /**
+   * How hard the reviewer model thinks. pi-ai maps the level onto each
+   * provider's own setting and clamps it to what the model supports; models
+   * without thinking ignore it.
+   */
+  thinkingLevel: ThinkingLevel;
   /** A Markdown file that replaces the bundled default security policy. */
   policyFile?: string;
   /** Extra policy text appended after the security policy. */
@@ -39,6 +57,7 @@ export const DEFAULTS = {
   timeoutMs: 60_000,
   maxTranscriptChars: 60_000,
   maxRetries: 2,
+  thinkingLevel: "off",
   debug: false,
 } as const;
 
@@ -107,6 +126,9 @@ export function loadConfig(options: LoadConfigOptions): LoadConfigResult {
       (merged.maxTranscriptChars as number | undefined) ??
       DEFAULTS.maxTranscriptChars,
     maxRetries: (merged.maxRetries as number | undefined) ?? DEFAULTS.maxRetries,
+    thinkingLevel:
+      (merged.thinkingLevel as ThinkingLevel | undefined) ??
+      DEFAULTS.thinkingLevel,
     policyFile: merged.policyFile as string | undefined,
     extraPolicy: merged.extraPolicy as string | undefined,
     debug: (merged.debug as boolean | undefined) ?? DEFAULTS.debug,
@@ -165,6 +187,16 @@ function validate(
           out.maxRetries = value;
         } else {
           issues.push({ source, message: "maxRetries must be a non-negative integer" });
+        }
+        break;
+      case "thinkingLevel":
+        if (THINKING_LEVELS.includes(value as ThinkingLevel)) {
+          out.thinkingLevel = value;
+        } else {
+          issues.push({
+            source,
+            message: `thinkingLevel must be one of ${THINKING_LEVELS.join(", ")}`,
+          });
         }
         break;
       case "policyFile":

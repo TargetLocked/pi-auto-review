@@ -32,6 +32,7 @@ describe("loadConfig", () => {
       timeoutMs: DEFAULTS.timeoutMs,
       maxTranscriptChars: DEFAULTS.maxTranscriptChars,
       maxRetries: DEFAULTS.maxRetries,
+      thinkingLevel: "off",
       debug: false,
       policyFile: join(d.agentDir, "extensions", "pi-auto-review", "policy.md"),
     });
@@ -56,7 +57,7 @@ describe("loadConfig", () => {
 
   it("reports bad fields and bad JSON without throwing", () => {
     const d = dirs();
-    write(globalConfigPath(d.agentDir), { model: "no-slash", timeoutMs: -1, maxRetries: -1, bogus: true });
+    write(globalConfigPath(d.agentDir), { model: "no-slash", timeoutMs: -1, maxRetries: -1, thinkingLevel: "ultra", bogus: true });
     write(projectConfigPath(d.cwd), "{ not json");
     const { config, issues } = loadConfig({ ...d, projectTrusted: true });
     expect(config).toBeUndefined();
@@ -64,6 +65,7 @@ describe("loadConfig", () => {
       'model must look like "<provider>/<model id>"',
       "timeoutMs must be a positive integer",
       "maxRetries must be a non-negative integer",
+      "thinkingLevel must be one of off, minimal, low, medium, high, xhigh, max",
       'unknown field "bogus"',
       expect.stringContaining("could not read config"),
     ]);
