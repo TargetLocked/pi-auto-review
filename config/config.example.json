@@ -2,6 +2,7 @@
   "model": "openrouter/google/gemma-4-31b-it:free",
   "timeoutMs": 60000,
   "maxTranscriptChars": 60000,
+  "thinkingLevel": "off",
   "extraPolicy": "- github.com/your-org is a trusted destination.",
   "debug": false
 }

@@ -109,6 +109,7 @@ npm install --prefix ~/.pi/agent/git/github.com/TargetLocked --legacy-peer-deps 
 | `timeoutMs` | `60000` | Abort the review and defer to you after this long. |
 | `maxTranscriptChars` | `60000` | Character budget for the transcript. |
 | `maxRetries` | `2` | Retries of a transient reviewer failure (429 rate limit, 5xx, network error), with backoff and the provider's `Retry-After`, all within `timeoutMs`. Free models are often rate limited. |
+| `thinkingLevel` | `off` | How hard the reviewer model thinks: `off`, `minimal`, `low`, `medium`, `high`, `xhigh` or `max`, the levels of Pi's `defaultThinkingLevel` setting. Pi maps the level onto each provider's own setting and clamps it to what the model supports; models without thinking ignore it. `off` sends no level, like Pi's own `off`, so a model that thinks by default may still do so. Higher levels review slower, so raise `timeoutMs` with them. |
 | `policyFile` | bundled [`prompts/policy.md`](prompts/policy.md) | A Markdown file that replaces the security policy section. Relative paths resolve against the config file's scope. |
 | `extraPolicy` | none | Text appended after the security policy, for example trusted destinations or extra deny rules. |
 | `debug` | `false` | Write the reviewer's raw reply to pi-permission-system's debug log. |
@@ -125,7 +126,7 @@ The prompt lives in [`prompts/`](prompts/):
 
 ## Observability
 
-Every review writes an `auto_review.decision` entry to pi-permission-system's review log (`~/.pi/agent/extensions/pi-permission-system/logs/pi-permission-system-permission-review.jsonl`), with the verdict, risk level, authorization level, rationale and latency, or the reason it deferred (`model-unresolved`, `auth-failed`, `timeout`, `call-failed`, `model-error`, `unparseable-reply`, and so on). With `debug` on, `auto_review.model_reply` in the debug log holds the raw reply.
+Every review writes an `auto_review.decision` entry to pi-permission-system's review log (`~/.pi/agent/extensions/pi-permission-system/logs/pi-permission-system-permission-review.jsonl`), with the verdict, risk level, authorization level, rationale, thinking level and latency, or the reason it deferred (`model-unresolved`, `auth-failed`, `timeout`, `call-failed`, `model-error`, `unparseable-reply`, and so on). With `debug` on, `auto_review.model_reply` in the debug log holds the raw reply.
 
 ## Development
 

@@ -22,7 +22,7 @@ import type {
 } from "@gotgenes/pi-permission-system";
 
 import { type Assessment, denialReason, parseAssessment } from "./assessment";
-import type { AutoReviewConfig } from "./config";
+import type { AutoReviewConfig, ThinkingLevel } from "./config";
 import {
   buildPlannedAction,
   buildSystemPrompt,
@@ -31,7 +31,7 @@ import {
 } from "./prompt";
 import { collectTranscript } from "./transcript";
 
-/** Structurally pi-ai's `complete`; injected so tests can fake it. */
+/** Structurally pi-ai's `completeSimple`; injected so tests can fake it. */
 export type CompleteFn = (
   model: Model<any>,
   context: Context,
@@ -42,6 +42,8 @@ export type CompleteFn = (
     sessionId?: string;
     maxRetries?: number;
     maxRetryDelayMs?: number;
+    /** Thinking level; omitted means off, as Pi's own agent does it. */
+    reasoning?: Exclude<ThinkingLevel, "off">;
   },
 ) => Promise<AssistantMessage>;
 
@@ -165,6 +167,7 @@ export function createReviewer(deps: ReviewerDeps) {
         // The abort signal still ends the backoff at timeoutMs.
         maxRetries: config.maxRetries,
         maxRetryDelayMs: config.timeoutMs,
+        reasoning: config.thinkingLevel === "off" ? undefined : config.thinkingLevel,
       });
     } catch (error) {
       return defer(controller.signal.aborted ? "timeout" : "call-failed", {
@@ -206,6 +209,7 @@ export function createReviewer(deps: ReviewerDeps) {
     record({
       verdict: assessment.outcome,
       modelId: config.model,
+      thinkingLevel: config.thinkingLevel,
       latencyMs,
       tool: action.tool,
       surface: action.permission.surface,

@@ -7,9 +7,10 @@
  * `"auto-review"` in pi-permission-system's `authorizerChain`.
  */
 
-// pi-ai's `complete` lives on its `compat` entrypoint; Pi maps the root import
-// to the same module for extensions, so this resolves to one object at runtime.
-import { complete as realComplete } from "@earendil-works/pi-ai/compat";
+// pi-ai's `completeSimple` lives on its `compat` entrypoint; Pi maps the root
+// import to the same module for extensions, so this resolves to one object at
+// runtime. The "simple" variant takes a provider-neutral `reasoning` level.
+import { completeSimple as realComplete } from "@earendil-works/pi-ai/compat";
 import {
   type ExtensionAPI,
   type ExtensionContext,
