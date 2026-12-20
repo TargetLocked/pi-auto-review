@@ -39,6 +39,8 @@ export type CompleteFn = (
     signal?: AbortSignal;
     apiKey?: string;
     headers?: ProviderHeaders;
+    maxRetries?: number;
+    maxRetryDelayMs?: number;
   },
 ) => Promise<AssistantMessage>;
 
@@ -149,6 +151,10 @@ export function createReviewer(deps: ReviewerDeps) {
         signal: controller.signal,
         apiKey: auth.apiKey,
         headers: auth.headers,
+        // pi-ai retries nothing by default, and free models often answer 429.
+        // The abort signal still ends the backoff at timeoutMs.
+        maxRetries: config.maxRetries,
+        maxRetryDelayMs: config.timeoutMs,
       });
     } catch (error) {
       return defer(controller.signal.aborted ? "timeout" : "call-failed", {

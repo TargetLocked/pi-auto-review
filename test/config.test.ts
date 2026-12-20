@@ -31,6 +31,7 @@ describe("loadConfig", () => {
       model: "openrouter/x/y:free",
       timeoutMs: DEFAULTS.timeoutMs,
       maxTranscriptChars: DEFAULTS.maxTranscriptChars,
+      maxRetries: DEFAULTS.maxRetries,
       debug: false,
       policyFile: join(d.agentDir, "extensions", "pi-auto-review", "policy.md"),
     });
@@ -55,13 +56,14 @@ describe("loadConfig", () => {
 
   it("reports bad fields and bad JSON without throwing", () => {
     const d = dirs();
-    write(globalConfigPath(d.agentDir), { model: "no-slash", timeoutMs: -1, bogus: true });
+    write(globalConfigPath(d.agentDir), { model: "no-slash", timeoutMs: -1, maxRetries: -1, bogus: true });
     write(projectConfigPath(d.cwd), "{ not json");
     const { config, issues } = loadConfig({ ...d, projectTrusted: true });
     expect(config).toBeUndefined();
     expect(issues.map((i) => i.message)).toEqual([
       'model must look like "<provider>/<model id>"',
       "timeoutMs must be a positive integer",
+      "maxRetries must be a non-negative integer",
       'unknown field "bogus"',
       expect.stringContaining("could not read config"),
     ]);

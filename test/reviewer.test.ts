@@ -17,6 +17,7 @@ const config: AutoReviewConfig = {
   model: "openrouter/google/gemma-4-31b-it:free",
   timeoutMs: 1_000,
   maxTranscriptChars: 20_000,
+  maxRetries: 2,
   debug: true,
 };
 
@@ -90,6 +91,8 @@ describe("reviewer", () => {
     const [model, context, options] = complete.mock.calls[0] as any;
     expect(model).toBe(fakeModel);
     expect(options.apiKey).toBe("key");
+    expect(options.maxRetries).toBe(2);
+    expect(options.maxRetryDelayMs).toBe(1_000);
     expect(context.tools).toBeUndefined();
     expect(context.systemPrompt).toContain("# Security Policy");
     expect(context.systemPrompt).toContain("### Data Exfiltration");

@@ -68,6 +68,7 @@ pi install git:github.com/TargetLocked/pi-auto-review
 | `model` | (required) | `<provider>/<model id>` of the reviewer. |
 | `timeoutMs` | `60000` | Abort the review and defer to you after this long. |
 | `maxTranscriptChars` | `60000` | Character budget for the transcript. |
+| `maxRetries` | `2` | Retries of a transient reviewer failure (429 rate limit, 5xx, network error), with backoff and the provider's `Retry-After`, all within `timeoutMs`. Free models are often rate limited. |
 | `policyFile` | bundled [`prompts/policy.md`](prompts/policy.md) | A Markdown file that replaces the security policy section. Relative paths resolve against the config file's scope. |
 | `extraPolicy` | none | Text appended after the security policy, for example trusted destinations or extra deny rules. |
 | `debug` | `false` | Write the reviewer's raw reply to pi-permission-system's debug log. |
