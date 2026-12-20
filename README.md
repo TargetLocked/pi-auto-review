@@ -94,6 +94,7 @@ npm install
 npm test        # unit tests
 npm run check   # typecheck
 npm run e2e     # real pi CLI + pi-permission-system + this extension, against a fake local model
+npm run e2e:install  # the same, against a copy installed like `pi install git:...` (no dev dependencies)
 ```
 
 `test/e2e/run.sh '<reviewer reply JSON>' '<agent command>'` runs one scenario and prints whether the command ran and what the review log recorded.
