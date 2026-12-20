@@ -1,5 +1,5 @@
 {
-  "name": "pi-auto-review",
+  "name": "pi-permission-auto-review",
   "version": "0.1.0",
   "description": "Codex-style auto review for Pi: a model reviews permission asks as a pi-permission-system authorizer link",
   "type": "module",
@@ -13,6 +13,11 @@
     "auto-review"
   ],
   "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TargetLocked/pi-auto-review.git"
+  },
+  "homepage": "https://github.com/TargetLocked/pi-auto-review#readme",
   "engines": {
     "node": ">=22"
   },
@@ -34,16 +39,15 @@
     "e2e": "test/e2e/run.sh",
     "e2e:install": "test/e2e/install.sh"
   },
-  "dependencies": {
-    "@gotgenes/pi-permission-system": ">=54.0.0"
-  },
   "peerDependencies": {
     "@earendil-works/pi-ai": ">=1.0.0",
-    "@earendil-works/pi-coding-agent": ">=1.0.0"
+    "@earendil-works/pi-coding-agent": ">=1.0.0",
+    "@gotgenes/pi-permission-system": ">=54.0.0"
   },
   "devDependencies": {
     "@earendil-works/pi-ai": "^1.10.0",
     "@earendil-works/pi-coding-agent": "^1.10.0",
+    "@gotgenes/pi-permission-system": "^54.1.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

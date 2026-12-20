@@ -31,8 +31,30 @@ Two limits come from pi-permission-system's design, on purpose:
 
 ```bash
 pi install npm:@gotgenes/pi-permission-system
-pi install git:github.com/TargetLocked/pi-auto-review
+pi install npm:pi-permission-auto-review
 ```
+
+Install both from npm. This package is `pi-permission-auto-review` on npm; `pi-auto-review` there is an unrelated project.
+
+### Why not `pi install git:`
+
+The extension imports `@gotgenes/pi-permission-system` at runtime to register its link, and lists it as a peer dependency, the way pi-permission-system's [cross-extension API](https://github.com/gotgenes/pi-packages/blob/main/packages/pi-permission-system/docs/cross-extension-api.md) expects. Pi installs every `npm:` package into one shared `node_modules` under `~/.pi/agent/npm/`, so the import finds the permission system you installed there.
+
+A `git:` package is cloned into its own folder under `~/.pi/agent/git/` and installed with `npm install --omit=dev --legacy-peer-deps`, which skips peer dependencies. Pi itself only provides its own packages (`@earendil-works/pi-*`, `typebox`) to extensions. So from a git install the import fails and Pi refuses to start:
+
+```
+Error: Failed to load extension ".../git/github.com/TargetLocked/pi-auto-review/src/index.ts":
+Failed to load extension: Cannot find module '@gotgenes/pi-permission-system'
+```
+
+If you want a git install anyway, for example to run an unreleased commit, put a copy of the permission system in a folder above the clone, where Node's module lookup finds it:
+
+```bash
+pi install git:github.com/TargetLocked/pi-auto-review
+npm install --prefix ~/.pi/agent/git/github.com/TargetLocked --legacy-peer-deps @gotgenes/pi-permission-system
+```
+
+(Use your `PI_CODING_AGENT_DIR` in place of `~/.pi/agent` if you set it.) The copy is only used to find the permission system Pi loaded from npm, through a process-wide slot, so it works as long as both are on the same major version. It sits outside the clone, so `pi update` leaves it alone, and `pi remove` does not delete it: remove `node_modules`, `package.json` and `package-lock.json` from that folder yourself.
 
 ## Configure
 
@@ -94,10 +116,12 @@ npm install
 npm test        # unit tests
 npm run check   # typecheck
 npm run e2e     # real pi CLI + pi-permission-system + this extension, against a fake local model
-npm run e2e:install  # the same, against a copy installed like `pi install git:...` (no dev dependencies)
+npm run e2e:install  # the same, against the packed package installed like `pi install npm:...`
 ```
 
 `test/e2e/run.sh '<reviewer reply JSON>' '<agent command>'` runs one scenario and prints whether the command ran and what the review log recorded.
+
+Before `npm publish`, run `npm run e2e:install`: it catches a runtime import that only resolves in the dev checkout, and a file missing from `files`.
 
 ## License
 
