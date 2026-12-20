@@ -29,12 +29,30 @@ Two limits come from pi-permission-system's design, on purpose:
 
 ## Install
 
+> **Work in progress:** `@targetlocked/pi-auto-review` is not on npm yet. Until it is, use the [manual install](#manual-install-until-published) below.
+
+Once published:
+
 ```bash
 pi install npm:@gotgenes/pi-permission-system
-pi install npm:pi-permission-auto-review
+pi install npm:@targetlocked/pi-auto-review
 ```
 
-Install both from npm. This package is `pi-permission-auto-review` on npm; `pi-auto-review` there is an unrelated project.
+Both must come from npm (see [why not `git:`](#why-not-pi-install-git)). The unscoped `pi-auto-review` on npm is an unrelated project.
+
+### Manual install (until published)
+
+Put the package into Pi's npm folder yourself, then register it with Pi:
+
+```bash
+pi install npm:@gotgenes/pi-permission-system
+npm install --prefix ~/.pi/agent/npm --legacy-peer-deps github:TargetLocked/pi-auto-review
+pi install npm:@targetlocked/pi-auto-review
+```
+
+The second line is what `pi install npm:` would run, with GitHub in place of the registry. Pi then finds the package by name, already installed, and only records it in its settings. Use your `PI_CODING_AGENT_DIR` in place of `~/.pi/agent` if you set it. Add `#<branch or commit>` after the GitHub spec to try something other than `main`.
+
+To update, run the `npm install` line again. `pi update --extensions` stops with an npm 404 on this package, because it looks for a newer version on the registry.
 
 ### Why not `pi install git:`
 

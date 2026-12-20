@@ -1,5 +1,5 @@
 {
-  "name": "pi-permission-auto-review",
+  "name": "@targetlocked/pi-auto-review",
   "version": "0.1.0",
   "description": "Codex-style auto review for Pi: a model reviews permission asks as a pi-permission-system authorizer link",
   "type": "module",
