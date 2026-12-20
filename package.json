@@ -1,0 +1,49 @@
+{
+  "name": "pi-auto-review",
+  "version": "0.1.0",
+  "description": "Codex-style auto review for Pi: a model reviews permission asks as a pi-permission-system authorizer link",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "pi-coding-agent",
+    "permissions",
+    "authorizer",
+    "auto-review"
+  ],
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "src",
+    "prompts",
+    "config/config.example.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "test/e2e/run.sh"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": ">=1.0.0",
+    "@earendil-works/pi-coding-agent": ">=1.0.0",
+    "@gotgenes/pi-permission-system": ">=54.0.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "^1.10.0",
+    "@earendil-works/pi-coding-agent": "^1.10.0",
+    "@gotgenes/pi-permission-system": "^54.1.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
